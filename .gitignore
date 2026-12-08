@@ -1,0 +1,42 @@
+
+# Virtual environment
+.venv/
+venv/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+secrets.json
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Runtime files
+*.log
+*.lock
+~$*.xlsx
+runtime/
+logs/
+
+# Generated vector index
+rag/index/
+
+# CrewAI local storage
+.crewai/
