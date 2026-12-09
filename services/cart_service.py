@@ -388,5 +388,39 @@ class CartService:
             )
 
 
+    def clear_cart(self, customer_id: str) -> dict:
+        """Remove all cart items for the specified customer only."""
+
+        customer_id = customer_id.strip().upper()
+
+        try:
+            if not self._customer_exists(customer_id):
+                return self._error("Customer not found.")
+
+            def update(records):
+                original_count = len(records)
+
+                records[:] = [
+                    row for row in records
+                    if row["customer_id"] != customer_id
+                ]
+
+                removed_items = original_count - len(records)
+                result = self._build_cart(customer_id, records, [])
+                result["removed_items"] = removed_items
+                result["message"] = (
+                    "Shopping cart cleared successfully."
+                    if removed_items else "Shopping cart is already empty."
+                )
+                return result
+
+            return self.excel.update_records("cart.xlsx", update)
+
+        except ExcelServiceError:
+            return self._error(
+                "Unable to clear cart. Verify cart status before retrying."
+            )
+
+
 # Shared cart service instance
 cart_service = CartService()

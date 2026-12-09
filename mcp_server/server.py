@@ -1,4 +1,3 @@
-
 """
 CommercePilot AI - MCP Server.
 
@@ -17,8 +16,11 @@ from services.excel_service import ExcelService, DATA_DIR
 from services.cart_service import CartService
 from services.order_service import OrderService
 
+
 # Initialize MCP Server
 mcp = FastMCP("CommercePilot-Excel-MCP")
+
+
 # Cart data directory
 cart_data_dir = Path(
     os.getenv("COMMERCEPILOT_DATA_DIR", str(DATA_DIR))
@@ -27,9 +29,11 @@ cart_data_dir = Path(
 cart_service = CartService(
     ExcelService(cart_data_dir)
 )
+
 order_service = OrderService(
     ExcelService(cart_data_dir)
 )
+
 
 # Customer context supplied by the application.
 # Default customer is for local development only.
@@ -194,6 +198,39 @@ def remove_from_cart(
     )
 
 
+# ============================================================
+# NEW TOOL - CLEAR SHOPPING CART
+# ============================================================
+
+@mcp.tool()
+def clear_cart() -> dict:
+    """
+    Remove all products from the active customer's
+    shopping cart.
+
+    Use this tool only when the customer explicitly
+    requests to clear, empty or remove all items
+    from their shopping cart.
+
+    Do not use this tool for removing an individual
+    product or clearing conversation history.
+
+    The customer identity is controlled by the
+    application and cannot be overridden.
+
+    Other customers' carts remain unchanged.
+
+    Returns the updated cart, removed item count,
+    total quantity and cart total.
+
+    An already empty cart is a successful outcome.
+    """
+
+    return cart_service.clear_cart(
+        customer_id=ACTIVE_CUSTOMER_ID
+    )
+
+
 @mcp.tool()
 def get_customer_orders(
     status: str = "",
@@ -265,7 +302,6 @@ def track_order(
         customer_id=ACTIVE_CUSTOMER_ID,
         order_id=order_id
     )
-
 
 
 if __name__ == "__main__":

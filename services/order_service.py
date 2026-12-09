@@ -23,7 +23,16 @@ ORDER_STATUSES = (
     "DELIVERED"
 )
 
+# Order modification is restricted from PACKED onward.
 PONR_STATUSES = {
+    "PACKED",
+    "SHIPPED",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED"
+}
+
+# Shipment tracking is available only after shipping.
+SHIPMENT_STATUSES = {
     "SHIPPED",
     "OUT_FOR_DELIVERY",
     "DELIVERED"
@@ -168,7 +177,7 @@ class OrderService:
                 )
             ]
 
-            # Most recent orders first
+            # Most recent orders first.
             matches.sort(
                 key=lambda order: (
                     order["order_date"],
@@ -270,7 +279,7 @@ class OrderService:
         status = order["status"]
 
         tracking_available = (
-            status in PONR_STATUSES
+            status in SHIPMENT_STATUSES
             and bool(order["tracking_number"])
         )
 
@@ -282,7 +291,7 @@ class OrderService:
 
             message = STATUS_MESSAGES[status]
 
-        elif status in PONR_STATUSES:
+        elif status in SHIPMENT_STATUSES:
 
             message = (
                 "Shipment tracking reference is unavailable."
@@ -344,5 +353,5 @@ class OrderService:
         }
 
 
-# Shared order service instance
+# Shared order service instance.
 order_service = OrderService()

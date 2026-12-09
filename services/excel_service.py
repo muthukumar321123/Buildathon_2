@@ -230,6 +230,11 @@ class ExcelService:
 
 
 # Shared service instance
-excel_service = ExcelService()
-
-
+excel_service = ExcelService(
+    Path(
+        os.getenv(
+            "COMMERCEPILOT_DATA_DIR",
+            str(DATA_DIR)
+        )
+    )
+)
